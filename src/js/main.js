@@ -176,7 +176,7 @@ async function loadAreas() {
 }
 
 loadAreas();
-// const searchInput = document.getElementById("search-input");
+const searchInput = document.getElementById("search-input");
 
 // searchInput.addEventListener("input", function () {
 //   var searchValue = searchInput.value.toLowerCase();
@@ -287,4 +287,31 @@ backBtn.addEventListener("click", () => {
   allsections.forEach((sec) => {
     if (sec.id !== "meal-details") sec.classList.remove("hidden");
   });
+});
+
+let searchTimer;
+
+searchInput.addEventListener("input", function () {
+  clearTimeout(searchTimer);
+
+  searchTimer = setTimeout(async () => {
+    const value = searchInput.value.trim();
+
+    if (value === "") {
+      loadRandomMeals();
+      return;
+    }
+
+    if (value.length < 3) return;
+
+    try {
+      const res = await fetch(
+        `https://nutriplan-api.vercel.app/api/meals/search?q=${value}`
+      );
+      const data = await res.json();
+      displayMeals(data.results);
+    } catch (err) {
+      console.error(err);
+    }
+  }, 600);
 });
